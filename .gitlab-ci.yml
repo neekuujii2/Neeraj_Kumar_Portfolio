@@ -1,0 +1,87 @@
+stages:
+  - install
+  - build
+  - test
+  - deploy
+
+variables:
+  NODE_ENV: production
+
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - node_modules/
+    - .next/cache/
+
+install_dependencies:
+  stage: install
+  image: node:18-alpine
+  script:
+    - npm ci
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+build:
+  stage: build
+  image: node:18-alpine
+  needs: ["install_dependencies"]
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - .next/
+      - node_modules/
+    expire_in: 1 hour
+  cache:
+    paths:
+      - node_modules/
+      - .next/cache/
+
+lint:
+  stage: test
+  image: node:18-alpine
+  needs: ["install_dependencies"]
+  allow_failure: true
+  script:
+    - npm run lint || true
+    - echo "Linting check completed"
+
+type_check:
+  stage: test
+  image: node:18-alpine
+  needs: ["build"]
+  script:
+    - npx tsc --noEmit
+  allow_failure: true
+
+deploy_vercel:
+  stage: deploy
+  image: node:18-alpine
+  needs: ["build"]
+  only:
+    - main
+  script:
+    - npm install -g vercel
+    - vercel deploy --prod --token=$VERCEL_TOKEN
+  environment:
+    name: production
+    url: https://your-portfolio-domain.com
+  when: manual
+
+deploy_preview:
+  stage: deploy
+  image: node:18-alpine
+  needs: ["build"]
+  except:
+    - main
+  script:
+    - npm install -g vercel
+    - vercel deploy --token=$VERCEL_TOKEN
+  environment:
+    name: preview
+    url: $CI_COMMIT_REF_SLUG.preview.vercel.app
+  when: manual

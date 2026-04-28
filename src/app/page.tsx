@@ -224,7 +224,7 @@ export default async function HomePage() {
           <SectionTitle
             eyebrow="Experience"
             title="Applied AI impact in real-world healthcare analytics."
-            
+            description="Building intelligent systems that make healthcare smarter and more accessible."
           />
           <div className="rounded-[32px] border border-divider bg-surface/90 p-8 shadow-soft">
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-divider pb-6">
